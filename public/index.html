@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Paper Trader — Virtual Crypto Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; background: #070d19; color: #e2e8f0; }
+    .card { background: #0f172a; border: 1px solid #1e293b; }
+  </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-10 antialiased">
+  <div id="toast-box" class="fixed top-4 right-4 left-4 md:left-auto md:w-80 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-[#0b1220]/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center text-slate-950 font-black">A</div>
+        <div>
+          <h1 class="font-bold text-sm sm:text-base text-white leading-tight">AI Paper Trader</h1>
+          <span id="bot-status-pill" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Bot: OFF</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div id="header-usdt-pill" class="bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-full text-xs font-bold text-emerald-400">
+          <span id="header-usdt-text">$1,000.00</span> <span class="text-[10px] font-normal">vUSDT</span>
+        </div>
+        <div class="flex bg-slate-900 border border-slate-700 rounded-lg p-0.5 text-[11px] font-semibold">
+          <button id="lang-en" onclick="setLang('en')" class="px-2 py-1 rounded-md bg-emerald-600 text-white">EN</button>
+          <button id="lang-bn" onclick="setLang('bn')" class="px-2 py-1 rounded-md text-slate-400">বাংলা</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop Navigation -->
+    <div class="hidden md:flex max-w-6xl mx-auto px-4 pb-2 gap-2">
+      <button data-view="terminal" onclick="switchView('terminal')" class="v-tab px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white">Terminal</button>
+      <button data-view="bot" onclick="switchView('bot')" class="v-tab px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:bg-slate-800">AI Bot & Risk</button>
+      <button data-view="pnl" onclick="switchView('pnl')" class="v-tab px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:bg-slate-800">PnL Dashboard</button>
+      <button data-view="wallet" onclick="switchView('wallet')" class="v-tab px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:bg-slate-800">Virtual Wallet</button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-3 sm:p-5 space-y-4">
+    <!-- Honest Virtual Simulation Banner -->
+    <div id="sim-banner" class="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200 text-center">
+      Simulated Paper Trading Only · Virtual USDT · No Real Money or Exchange Deposits
+    </div>
+
+    <!-- 1. TERMINAL VIEW -->
+    <section id="view-terminal" class="space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <select id="coin-select" onchange="changeCoin()" class="bg-slate-900 border border-slate-700 text-white text-sm font-bold rounded-xl px-3.5 py-2">
+          <option value="BTC">BTC / vUSDT</option>
+          <option value="ETH">ETH / vUSDT</option>
+          <option value="SOL">SOL / vUSDT</option>
+        </select>
+        <span class="text-[11px] text-slate-400" id="term-ohlc">SIMULATED 1m</span>
+      </div>
+
+      <!-- Market Stats Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div class="card rounded-2xl p-4">
+          <p class="text-[11px] text-slate-400" data-i18n="lastPrice">Last Simulated Price</p>
+          <p id="term-price" class="text-xl sm:text-2xl font-extrabold text-white mt-1">$95,000.00</p>
+        </div>
+        <div class="card rounded-2xl p-4">
+          <p class="text-[11px] text-slate-400" data-i18n="change24h">24h Change</p>
+          <p id="term-change" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1">+0.00%</p>
+        </div>
+        <div class="card rounded-2xl p-4">
+          <p class="text-[11px] text-slate-400" data-i18n="high24h">24h High</p>
+          <p id="term-high" class="text-lg font-bold text-slate-100 mt-1">$95,500.00</p>
+        </div>
+        <div class="card rounded-2xl p-4">
+          <p class="text-[11px] text-slate-400" data-i18n="low24h">24h Low</p>
+          <p id="term-low" class="text-lg font-bold text-slate-100 mt-1">$94,200.00</p>
+        </div>
+        <div class="card rounded-2xl p-4">
+          <p class="text-[11px] text-slate-400" data-i18n="vol24h">24h Volume</p>
+          <p id="term-vol" class="text-lg font-bold text-slate-100 mt-1">69,537</p>
+        </div>
+        <div class="card rounded-2xl p-4">
+          <p class="text-[11px] text-slate-400" data-i18n="rsiLabel">Simulated Indicator</p>
+          <p id="term-rsi" class="text-lg font-bold text-amber-400 mt-1">RSI 50.0</p>
+        </div>
+      </div>
+
+      <!-- Live Price Chart -->
+      <div class="card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-300" data-i18n="chartTitle">Live Simulated Price Chart</span>
+          <span class="text-[11px] text-emerald-400">● Live Tick (2s)</span>
+        </div>
+        <svg id="price-chart-svg" viewBox="0 0 600 180" class="w-full h-44 rounded-xl bg-slate-950/60"></svg>
+      </div>
+
+      <!-- Manual Paper Trade Box -->
+      <div class="card rounded-2xl p-4 space-y-3">
+        <h3 class="text-sm font-bold text-white" data-i18n="manualOrder">Quick Paper Trade (Virtual USDT)</h3>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1" data-i18n="amountLabel">Amount (vUSDT)</label>
+            <input type="number" id="trade-amount" value="200" min="10" max="50000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Take Profit %</label>
+            <input type="number" id="trade-tp" value="1.5" step="0.1" min="0.2" max="50" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Stop Loss %</label>
+            <input type="number" id="trade-sl" value="1.0" step="0.1" min="0.2" max="50" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="openPaperTrade('BUY')" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition" data-i18n="buyBtn">BUY / LONG (Paper)</button>
+          <button onclick="openPaperTrade('SELL')" class="py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition" data-i18n="sellBtn">SELL / SHORT (Paper)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. AI BOT & RISK VIEW -->
+    <section id="view-bot" class="hidden space-y-4">
+      <div class="card rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-white" data-i18n="botTitle">Auto-Trading Simulation Bot</h2>
+            <p class="text-xs text-slate-400" data-i18n="botSub">Automatically trades Virtual USDT based on RSI & Momentum</p>
+          </div>
+          <button id="bot-toggle-btn" onclick="toggleBot()" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs shrink-0">START BOT</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1" data-i18n="strategyLabel">Strategy</label>
+            <select id="bot-strategy" onchange="saveBotSettings()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+              <option value="rsi">RSI Reversal (Buy RSI &lt; 40 / Sell RSI &gt; 60)</option>
+              <option value="momentum">Trend Momentum (Fast Simulated)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1" data-i18n="botSizeLabel">Order Size (vUSDT)</label>
+            <input type="number" id="bot-amount" value="250" min="10" max="10000" onchange="saveBotSettings()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Auto Take-Profit (%)</label>
+            <input type="number" id="bot-tp" value="0.8" step="0.1" min="0.2" max="20" onchange="saveBotSettings()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Auto Stop-Loss (%)</label>
+            <input type="number" id="bot-sl" value="0.6" step="0.1" min="0.2" max="20" onchange="saveBotSettings()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card rounded-2xl p-4 space-y-2">
+        <h3 class="text-sm font-bold text-white" data-i18n="botLogsTitle">AI Bot Activity Log</h3>
+        <div id="bot-logs" class="space-y-1.5 text-xs text-slate-300 max-h-72 overflow-y-auto font-mono"></div>
+      </div>
+    </section>
+
+    <!-- 3. PNL DASHBOARD VIEW -->
+    <section id="view-pnl" class="hidden space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="card rounded-2xl p-4">
+          <p class="text-[11px] text-slate-400" data-i18n="totalEquity">Virtual Equity</p>
+          <p id="pnl-equity" class="text-lg font-extrabold text-white mt-1">$1,000.00</p>
+        </div>
+        <div class="card rounded-2xl p-4">
+          <p class="text-[11px] text-slate-400" data-i18n="realizedPnl">Realized PnL (লাভ/লস)</p>
+          <p id="pnl-realized" class="text-lg font-extrabold text-emerald-400 mt-1">$0.00</p>
+        </div>
+        <div class="card rounded-2xl p-4">
+          <p class="text-[11px] text-slate-400" data-i18n="unrealizedPnl">Floating PnL</p>
+          <p id="pnl-unrealized" class="text-lg font-extrabold text-slate-200 mt-1">$0.00</p>
+        </div>
+        <div class="card rounded-2xl p-4">
+          <p class="text-[11px] text-slate-400" data-i18n="winRate">Win Rate</p>
+          <p id="pnl-winrate" class="text-lg font-extrabold text-amber-400 mt-1">0%</p>
+        </div>
+      </div>
+
+      <div class="card rounded-2xl p-4 space-y-3">
+        <h3 class="text-sm font-bold text-white" data-i18n="openPositions">Open Paper Positions</h3>
+        <div id="open-positions-list" class="space-y-2"></div>
+      </div>
+
+      <div class="card rounded-2xl p-4 space-y-3">
+        <h3 class="text-sm font-bold text-white" data-i18n="closedHistory">Closed Trades (Profit / Loss)</h3>
+        <div id="closed-trades-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- 4. VIRTUAL WALLET VIEW -->
+    <section id="view-wallet" class="hidden space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="card rounded-2xl p-4">
+          <p class="text-xs text-slate-400" data-i18n="availUsdt">Available Virtual USDT</p>
+          <p id="wal-usdt" class="text-2xl font-extrabold text-emerald-400 mt-1">$1,000.00</p>
+        </div>
+        <div class="card rounded-2xl p-4">
+          <p class="text-xs text-slate-400" data-i18n="totalVDep">Total Virtual Deposited</p>
+          <p id="wal-deposited" class="text-2xl font-extrabold text-white mt-1">$1,000.00</p>
+        </div>
+        <div class="card rounded-2xl p-4">
+          <p class="text-xs text-slate-400" data-i18n="netProfit">Net Trading PnL</p>
+          <p id="wal-pnl" class="text-2xl font-extrabold text-cyan-400 mt-1">$0.00</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <form onsubmit="handleVirtualDeposit(event)" class="card rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-bold text-white" data-i18n="vDepositTitle">Virtual USDT Deposit (Practice Only)</h3>
+          <div class="flex gap-2">
+            <button type="button" onclick="quickDeposit(500)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs font-bold">+$500</button>
+            <button type="button" onclick="quickDeposit(1000)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs font-bold">+$1,000</button>
+            <button type="button" onclick="quickDeposit(5000)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs font-bold">+$5,000</button>
+          </div>
+          <input type="number" id="vdep-amount" min="10" max="100000" required placeholder="Enter Virtual USDT amount" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs" data-i18n="addVUsdt">Add Virtual USDT</button>
+        </form>
+
+        <form onsubmit="handleVirtualWithdraw(event)" class="card rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-bold text-white" data-i18n="vWithdrawTitle">Virtual USDT Withdraw (Simulated)</h3>
+          <input type="number" id="vwd-amount" min="10" max="100000" required placeholder="Enter Virtual USDT to withdraw" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs" data-i18n="wdVUsdt">Simulate Withdraw</button>
+          <button type="button" onclick="resetDemoAccount()" class="w-full py-2 rounded-xl border border-rose-500/40 text-rose-400 text-xs font-semibold" data-i18n="resetAcc">Reset Virtual Account ($1,000)</button>
+        </form>
+      </div>
+
+      <div class="card rounded-2xl p-4 space-y-2">
+        <h3 class="text-sm font-bold text-white" data-i18n="walLedger">Virtual Wallet History</h3>
+        <div id="wallet-history-list" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#0b1220] border-t border-slate-800">
+    <div class="grid grid-cols-4 h-16">
+      <button data-view="terminal" onclick="switchView('terminal')" class="v-tab flex flex-col items-center justify-center text-[11px] font-semibold text-emerald-400"><span class="text-lg">📈</span>Terminal</button>
+      <button data-view="bot" onclick="switchView('bot')" class="v-tab flex flex-col items-center justify-center text-[11px] font-semibold text-slate-400"><span class="text-lg">🤖</span>AI Bot</button>
+      <button data-view="pnl" onclick="switchView('pnl')" class="v-tab flex flex-col items-center justify-center text-[11px] font-semibold text-slate-400"><span class="text-lg">📊</span>PnL</button>
+      <button data-view="wallet" onclick="switchView('wallet')" class="v-tab flex flex-col items-center justify-center text-[11px] font-semibold text-slate-400"><span class="text-lg">💼</span>Wallet</button>
+    </div>
+  </nav>
+
+  <script src="/app.js"></script>
+</body>
+</html>
