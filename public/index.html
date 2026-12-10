@@ -4,7 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Paper Trader — Global Crypto Simulator</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     body { font-family: 'Inter', sans-serif; background: #070d19; color: #e2e8f0; }
@@ -30,22 +35,14 @@
           <span id="header-usdt-text">$1,000.00</span> <span class="text-[10px] font-normal">vUSDT</span>
         </div>
         <select id="lang-select" onchange="setLang(this.value)" class="bg-slate-900 border border-slate-700 text-slate-200 text-[11px] font-semibold rounded-lg px-2 py-1">
-          <option value="en">🇺🇸 English</option>
-          <option value="bn">🇧🇩 বাংলা</option>
-          <option value="hi">🇮🇳 हिन्दी</option>
-          <option value="ar">🇸🇦 العربية</option>
-          <option value="ur">🇵🇰 اردو</option>
-          <option value="es">🇪🇸 Español</option>
-          <option value="fr">🇫🇷 Français</option>
-          <option value="pt">🇧🇷 Português</option>
-          <option value="id">🇮🇩 Indonesia</option>
-          <option value="tr">🇹🇷 Türkçe</option>
-          <option value="ru">🇷🇺 Русский</option>
-          <option value="zh">🇨🇳 中文</option>
-          <option value="ja">🇯🇵 日本語</option>
-          <option value="de">🇩🇪 Deutsch</option>
+          <option value="en">🇺🇸 EN</option><option value="bn">🇧🇩 বাংলা</option><option value="hi">🇮🇳 हिन्दी</option>
+          <option value="ar">🇸🇦 العربية</option><option value="ur">🇵🇰 اردو</option><option value="es">🇪🇸 ES</option>
+          <option value="fr">🇫🇷 FR</option><option value="pt">🇧🇷 PT</option><option value="id">🇮🇩 ID</option>
+          <option value="tr">🇹🇷 TR</option><option value="ru">🇷🇺 RU</option><option value="zh">🇨🇳 中文</option>
+          <option value="ja">🇯🇵 日本語</option><option value="de">🇩🇪 DE</option>
         </select>
-        <button id="support-btn" onclick="openSupport()" class="bg-green-600 hover:bg-green-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition">💬 Support</button>
+        <button id="install-app-btn" onclick="triggerInstallApp()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">📲 App</button>
+        <button id="support-btn" onclick="openSupport()" class="bg-green-600 hover:bg-green-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">💬</button>
         <button id="header-logout-btn" onclick="logoutUser()" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold px-2.5 py-1 rounded-lg">Logout</button>
       </div>
     </div>
@@ -64,7 +61,7 @@
     </div>
 
     <!-- AUTH VIEW -->
-    <section id="view-auth" class="max-w-md mx-auto mt-4">
+    <section id="view-auth" class="hidden max-w-md mx-auto mt-4 space-y-4">
       <div class="card rounded-2xl overflow-hidden shadow-xl">
         <div class="bg-gradient-to-r from-emerald-600 to-cyan-600 p-5 text-slate-950">
           <h2 class="text-xl font-black" data-i18n="authTitle">AI Paper Trader</h2>
@@ -78,6 +75,7 @@
           <input type="email" id="login-email" required placeholder="Email Address" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
           <input type="password" id="login-password" required placeholder="Password" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
           <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm" data-i18n="loginBtn">Sign In</button>
+          <div class="text-center"><button type="button" onclick="switchAuthTab('forgot')" class="text-xs font-semibold text-emerald-400 hover:underline">Forgot Password?</button></div>
         </form>
         <form id="register-form" onsubmit="handleRegister(event)" class="hidden p-5 space-y-3">
           <input type="text" id="reg-name" required placeholder="Full Name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
@@ -85,18 +83,41 @@
           <input type="password" id="reg-password" required minlength="6" placeholder="Password (min 6 chars)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
           <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm" data-i18n="createAccBtn">Create Free Account ($1,000 vUSDT)</button>
         </form>
+        <div id="forgot-box" class="hidden p-5 space-y-4">
+          <div class="flex items-center justify-between"><h3 class="font-bold text-sm text-white">Reset Password</h3><button type="button" onclick="switchAuthTab('login')" class="text-xs text-slate-400">← Back</button></div>
+          <form onsubmit="handleForgotRequest(event)" class="space-y-2.5">
+            <input type="email" id="forgot-email" required placeholder="Registered Email" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold">Request 6-Digit Reset Code</button>
+          </form>
+          <div id="forgot-wa-box" class="hidden bg-green-500/10 border border-green-500/30 rounded-xl p-3 space-y-2">
+            <a id="forgot-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="block text-center w-full py-2 rounded-lg bg-green-600 text-white text-xs font-bold">💬 Contact Support on WhatsApp</a>
+          </div>
+          <form onsubmit="handleResetPassword(event)" class="space-y-2.5 pt-2 border-t border-slate-800">
+            <input type="email" id="reset-email" required placeholder="Registered Email" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white" />
+            <input type="text" id="reset-code" required maxlength="6" pattern="\d{6}" inputmode="numeric" placeholder="6-Digit Reset Code" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white" />
+            <input type="password" id="reset-new-password" required minlength="6" placeholder="New Password" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Update Password</button>
+          </form>
+        </div>
+      </div>
+      <div id="auth-install-card" class="card rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div><p class="font-bold text-sm text-white">Install AI Paper Trader</p><p class="text-xs text-slate-400">Add to phone home screen like a real app</p></div>
+        <button onclick="triggerInstallApp()" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">📲 Install</button>
       </div>
     </section>
 
     <!-- APP SHELL -->
     <div id="app-shell" class="hidden space-y-4">
+      <div id="term-notice-card" class="hidden rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 space-y-1">
+        <p id="term-notice-title" class="text-xs font-bold text-emerald-300"></p>
+        <p id="term-notice-body" class="text-xs text-slate-200 whitespace-pre-line"></p>
+      </div>
+
       <!-- 1. TERMINAL -->
       <section id="view-terminal" class="space-y-4">
         <div class="flex items-center justify-between gap-2">
           <select id="coin-select" onchange="changeCoin()" class="bg-slate-900 border border-slate-700 text-white text-sm font-bold rounded-xl px-3.5 py-2">
-            <option value="BTC">BTC / vUSDT</option>
-            <option value="ETH">ETH / vUSDT</option>
-            <option value="SOL">SOL / vUSDT</option>
+            <option value="BTC">BTC / vUSDT</option><option value="ETH">ETH / vUSDT</option><option value="SOL">SOL / vUSDT</option>
           </select>
           <span id="market-live-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400">● LIVE MARKET</span>
         </div>
@@ -111,16 +132,12 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="lg:col-span-2 card rounded-2xl p-4">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold text-slate-300" data-i18n="chartTitle">Candlestick Chart (1m)</span>
-              <span class="text-[11px] text-slate-400">OHLC Candles</span>
-            </div>
-            <svg id="price-chart-svg" viewBox="0 0 600 200" class="w-full h-48 rounded-xl bg-slate-950/70"></svg>
+          <div class="lg:col-span-2 card rounded-2xl p-3 sm:p-4">
+            <div class="flex items-center justify-between mb-2"><span class="text-xs font-bold text-slate-300" data-i18n="chartTitle">TradingView Candlestick (1m)</span><span class="text-[10px] text-slate-400">Pinch/Scroll to Zoom</span></div>
+            <div id="tv-chart-container" class="w-full h-64 rounded-xl overflow-hidden"></div>
           </div>
-
           <div class="card rounded-2xl p-4 space-y-2">
-            <h3 class="text-xs font-bold text-slate-300" data-i18n="orderBook">Order Book (Live Spread)</h3>
+            <h3 class="text-xs font-bold text-slate-300" data-i18n="orderBook">Order Book (Spread)</h3>
             <div id="orderbook-asks" class="space-y-1 text-[11px] font-mono text-rose-400"></div>
             <div class="border-y border-slate-800 py-1 text-center text-xs font-bold text-white" id="orderbook-mid">$0.00</div>
             <div id="orderbook-bids" class="space-y-1 text-[11px] font-mono text-emerald-400"></div>
@@ -175,12 +192,12 @@
       <section id="view-wallet" class="hidden space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="card rounded-2xl p-4"><p class="text-xs text-slate-400" data-i18n="availUsdt">Available Virtual USDT</p><p id="wal-usdt" class="text-2xl font-extrabold text-emerald-400 mt-1">$0.00</p></div>
-          <div class="card rounded-2xl p-4"><p class="text-xs text-slate-400" data-i18n="totalVDep">Virtual Deposited</p><p id="wal-deposited" class="text-2xl font-extrabold text-white mt-1">$0.00</p></div>
+          <div class="card rounded-2xl p-4"><p class="text-xs text-slate-400" data-i18n="totalVDep">Virtual Top-Ups</p><p id="wal-deposited" class="text-2xl font-extrabold text-white mt-1">$0.00</p></div>
           <div class="card rounded-2xl p-4"><p class="text-xs text-slate-400" data-i18n="netProfit">Net Trading PnL</p><p id="wal-pnl" class="text-2xl font-extrabold text-cyan-400 mt-1">$0.00</p></div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <form onsubmit="handleVirtualDeposit(event)" class="card rounded-2xl p-4 space-y-3">
-            <h3 class="text-sm font-bold text-white" data-i18n="vDepositTitle">Virtual USDT Deposit (Practice Only)</h3>
+            <h3 class="text-sm font-bold text-white" data-i18n="vDepositTitle">Virtual Practice Credits (Add vUSDT)</h3>
             <div class="flex gap-2">
               <button type="button" onclick="quickDeposit(500)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs font-bold">+$500</button>
               <button type="button" onclick="quickDeposit(1000)" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs font-bold">+$1,000</button>
@@ -197,15 +214,59 @@
           </form>
         </div>
         <div class="card rounded-2xl p-4 flex items-center justify-between gap-3">
-          <div><p class="text-sm font-bold text-white" data-i18n="custServiceTitle">Customer Service</p><p class="text-xs text-slate-400" data-i18n="custServiceSub">Need help using AI Paper Trader? Contact WhatsApp support.</p></div>
+          <div><p class="text-sm font-bold text-white" data-i18n="custServiceTitle">Customer Service</p><p class="text-xs text-slate-400" data-i18n="custServiceSub">Need help? Message WhatsApp support.</p></div>
           <button onclick="openSupport()" class="shrink-0 px-4 py-2 rounded-xl bg-green-600 text-white text-xs font-bold">💬 WhatsApp</button>
         </div>
         <div class="card rounded-2xl p-4 space-y-2"><h3 class="text-sm font-bold text-white" data-i18n="walLedger">Virtual Wallet History</h3><div id="wallet-history-list" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div></div>
       </section>
     </div>
+
+    <!-- HIDDEN ADMIN VIEW (/#admin) -->
+    <section id="view-admin" class="hidden space-y-5">
+      <div id="admin-auth-gate" class="max-w-md mx-auto card rounded-2xl overflow-hidden">
+        <div class="bg-slate-950 p-5 border-b border-slate-800"><h2 class="text-lg font-bold text-white">Admin Portal</h2><p class="text-xs text-slate-400">2-Step Verification</p></div>
+        <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="p-5 space-y-3">
+          <input type="email" id="admin-email" required placeholder="admin@aipapertrader.demo" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          <input type="password" id="admin-password" required placeholder="Admin Password" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm">Continue to Step 2</button>
+        </form>
+        <form id="admin-pin-form" onsubmit="handleAdminPin(event)" class="hidden p-5 space-y-3">
+          <input type="text" id="admin-pin" required maxlength="6" pattern="\d{6}" inputmode="numeric" placeholder="6-Digit Verification Code" class="w-full text-center tracking-[0.4em] bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-3 text-base font-bold text-white" />
+          <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm">Open Admin Dashboard</button>
+        </form>
+      </div>
+
+      <div id="admin-panel" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl font-bold text-white">Paper Trader Admin</h2>
+          <div class="flex gap-2">
+            <button onclick="loadAdminDashboard()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-semibold">Refresh</button>
+            <button onclick="goHomeFromAdmin()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">🏠 Home</button>
+            <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold">Lock</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="card rounded-2xl p-3.5"><p class="text-[11px] text-slate-400">Users</p><p id="adm-users-count" class="text-xl font-extrabold text-white mt-1">0</p></div>
+          <div class="card rounded-2xl p-3.5"><p class="text-[11px] text-slate-400">Open Trades</p><p id="adm-open-count" class="text-xl font-extrabold text-emerald-400 mt-1">0</p></div>
+          <div class="card rounded-2xl p-3.5"><p class="text-[11px] text-slate-400">Resets</p><p id="adm-reset-count" class="text-xl font-extrabold text-amber-400 mt-1">0</p></div>
+        </div>
+        <form onsubmit="handleAdminSaveSettings(event)" class="card rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-bold text-white">Customer Support WhatsApp & Notice Board</h3>
+          <input type="text" id="adm-support-wa" placeholder="Support WhatsApp (e.g. 017XXXXXXXX)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          <label class="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" id="adm-notice-enabled" class="rounded" /> Show Notice on Terminal</label>
+          <input type="text" id="adm-notice-title" placeholder="Notice Title" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          <textarea id="adm-notice-body" rows="2" placeholder="Notice text..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></textarea>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Save Settings</button>
+        </form>
+        <div class="card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2"><h3 class="text-sm font-bold text-white">Users & Virtual Credits</h3><input type="text" id="adm-user-search" oninput="renderAdminUsers()" placeholder="Search user..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white w-40" /></div>
+          <div id="adm-users-list" class="space-y-2"></div>
+        </div>
+        <div class="card rounded-2xl p-4 space-y-3"><h3 class="text-sm font-bold text-white">Password Reset Requests</h3><div id="adm-resets-list" class="space-y-2"></div></div>
+      </div>
+    </section>
   </main>
 
-  <!-- Mobile Bottom Navigation -->
   <nav id="mobile-nav" class="hidden md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#0b1220] border-t border-slate-800">
     <div class="grid grid-cols-4 h-16">
       <button data-view="terminal" onclick="switchView('terminal')" class="v-tab flex flex-col items-center justify-center text-[11px] font-semibold text-emerald-400"><span class="text-lg">📈</span><span data-i18n="navTerminal">Terminal</span></button>
