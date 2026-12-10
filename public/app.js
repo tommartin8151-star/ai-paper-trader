@@ -1,131 +1,140 @@
-const STORAGE_KEY = 'ai_paper_trader_v1';
-
 const I18N = {
   en: {
-    simBanner: 'Simulated Paper Trading Only · Virtual USDT · No Real Money or Exchange Deposits',
-    lastPrice: 'Last Simulated Price',
-    change24h: '24h Change',
-    high24h: '24h High',
-    low24h: '24h Low',
-    vol24h: '24h Volume',
-    rsiLabel: 'Simulated Indicator',
-    chartTitle: 'Live Simulated Price Chart',
-    manualOrder: 'Quick Paper Trade (Virtual USDT)',
-    amountLabel: 'Amount (vUSDT)',
-    buyBtn: 'BUY / LONG (Paper)',
-    sellBtn: 'SELL / SHORT (Paper)',
-    botTitle: 'Auto-Trading Simulation Bot',
-    botSub: 'Automatically trades Virtual USDT based on RSI & Momentum',
-    strategyLabel: 'Strategy',
-    botSizeLabel: 'Order Size (vUSDT)',
-    botLogsTitle: 'AI Bot Activity Log',
-    totalEquity: 'Virtual Equity',
-    realizedPnl: 'Realized PnL (Profit/Loss)',
-    unrealizedPnl: 'Floating PnL',
-    winRate: 'Win Rate',
-    openPositions: 'Open Paper Positions',
-    closedHistory: 'Closed Trades (Profit / Loss)',
-    availUsdt: 'Available Virtual USDT',
-    totalVDep: 'Total Virtual Deposited',
-    netProfit: 'Net Trading PnL',
-    vDepositTitle: 'Virtual USDT Deposit (Practice Only)',
-    addVUsdt: 'Add Virtual USDT',
-    vWithdrawTitle: 'Virtual USDT Withdraw (Simulated)',
-    wdVUsdt: 'Simulate Withdraw',
-    resetAcc: 'Reset Virtual Account ($1,000)',
-    walLedger: 'Virtual Wallet History'
+    simBanner: 'Simulated Paper Trading Only · Virtual USDT · No Real Money or TRC20 Deposits',
+    navTerminal: 'Terminal', navBot: 'AI Bot', navPnl: 'PnL', navWallet: 'Wallet',
+    authTitle: 'AI Paper Trader', authSub: 'Sign in or register to practice live crypto trading with Virtual USDT.',
+    loginBtn: 'Login', registerBtn: 'Register', createAccBtn: 'Create Free Account ($1,000 vUSDT)',
+    lastPrice: 'Market Price', change24h: '24h Change', high24h: '24h High', low24h: '24h Low',
+    vol24h: '24h Volume', rsiLabel: 'Indicator', chartTitle: 'Candlestick Chart (1m)', orderBook: 'Order Book',
+    manualOrder: 'Paper Trade Order (Virtual USDT)', amountLabel: 'Amount (vUSDT)', buyBtn: 'BUY / LONG', sellBtn: 'SELL / SHORT',
+    botTitle: 'Auto-Trading Simulation Bot', botSub: 'Executes virtual paper trades automatically on live market ticks',
+    strategyLabel: 'Strategy', botSizeLabel: 'Order Size', botLogsTitle: 'AI Bot Activity Log',
+    totalEquity: 'Virtual Equity', realizedPnl: 'Realized PnL', unrealizedPnl: 'Floating PnL', winRate: 'Win Rate',
+    openPositions: 'Open Paper Positions', closedHistory: 'Closed Trades (Profit / Loss)',
+    availUsdt: 'Available Virtual USDT', totalVDep: 'Virtual Deposited', netProfit: 'Net Trading PnL',
+    vDepositTitle: 'Virtual USDT Deposit (Practice Only)', addVUsdt: 'Add Virtual USDT',
+    vWithdrawTitle: 'Virtual USDT Withdraw (Simulated)', wdVUsdt: 'Simulate Withdraw',
+    resetAcc: 'Reset Account ($1,000 vUSDT)', custServiceTitle: 'Customer Service',
+    custServiceSub: 'Need help using AI Paper Trader? Contact WhatsApp support.', walLedger: 'Virtual Wallet History'
   },
   bn: {
-    simBanner: 'শুধুমাত্র সিমুলেটেড পেপার ট্রেডিং · ভার্চুয়াল USDT · কোনো আসল টাকা বা ডিপোজিট নয়',
-    lastPrice: 'বর্তমান সিমুলেটেড দাম',
-    change24h: '২৪ ঘণ্টায় পরিবর্তন',
-    high24h: '২৪ ঘণ্টার সর্বোচ্চ',
-    low24h: '২৪ ঘণ্টার সর্বনিম্ন',
-    vol24h: '২৪ ঘণ্টার ভলিউম',
-    rsiLabel: 'সিমুলেটেড ইন্ডিকেটর',
-    chartTitle: 'লাইভ সিমুলেটেড প্রাইস চার্ট',
-    manualOrder: 'দ্রুত পেপার ট্রেড (ভার্চুয়াল USDT)',
-    amountLabel: 'পরিমাণ (vUSDT)',
-    buyBtn: 'BUY / LONG (পেপার)',
-    sellBtn: 'SELL / SHORT (পেপার)',
-    botTitle: 'অটো-ট্রেডিং সিমুলেশন বট',
-    botSub: 'RSI এবং মোমেন্টাম অনুযায়ী অটোমেটিক ভার্চুয়াল ট্রেড করে',
-    strategyLabel: 'কৌশল (Strategy)',
-    botSizeLabel: 'প্রতি ট্রেডের পরিমাণ (vUSDT)',
-    botLogsTitle: 'AI বটের কাজের ইতিহাস',
-    totalEquity: 'মোট ভার্চুয়াল ব্যালেন্স',
-    realizedPnl: 'মোট লাভ / লস (PnL)',
-    unrealizedPnl: 'চলমান লাভ / লস',
-    winRate: 'জয়ের হার (Win Rate)',
-    openPositions: 'চলমান ট্রেড (Open)',
-    closedHistory: 'বন্ধ হওয়া ট্রেড (লাভ/লস)',
-    availUsdt: 'ব্যবহারযোগ্য ভার্চুয়াল USDT',
-    totalVDep: 'মোট ভার্চুয়াল ডিপোজিট',
-    netProfit: 'নিট ট্রেডিং লাভ/লস',
-    vDepositTitle: 'ভার্চুয়াল USDT ডিপোজিট (প্র্যাকটিস)',
-    addVUsdt: 'ভার্চুয়াল USDT যোগ করুন',
-    vWithdrawTitle: 'ভার্চুয়াল USDT উইথড্র (সিমুলেটেড)',
-    wdVUsdt: 'সিমুলেট উইথড্র',
-    resetAcc: 'অ্যাকাউন্ট রিসেট করুন ($১,০০০)',
-    walLedger: 'ভার্চুয়াল ওয়ালেট ইতিহাস'
+    simBanner: 'শুধুমাত্র সিমুলেটেড পেপার ট্রেডিং · ভার্চুয়াল USDT · কোনো আসল টাকা বা TRC20 ডিপোজিট নয়',
+    navTerminal: 'টার্মিনাল', navBot: 'AI বট', navPnl: 'লাভ/লস', navWallet: 'ওয়ালেট',
+    authTitle: 'AI পেপার ট্রেডার', authSub: 'ভার্চুয়াল USDT দিয়ে লাইভ মার্কেট ট্রেডিং প্র্যাকটিস করতে লগইন বা রেজিস্টার করুন।',
+    loginBtn: 'লগইন', registerBtn: 'রেজিস্টার', createAccBtn: 'ফ্রি অ্যাকাউন্ট খুলুন ($১,০০০ vUSDT)',
+    lastPrice: 'মার্কেট প্রাইস', change24h: '২৪ ঘণ্টা পরিবর্তন', high24h: '২৪ ঘণ্টা সর্বোচ্চ', low24h: '২৪ ঘণ্টা সর্বনিম্ন',
+    vol24h: '২৪ ঘণ্টা ভলিউম', rsiLabel: 'ইন্ডিকেটর', chartTitle: 'ক্যান্ডেলস্টিক চার্ট (1m)', orderBook: 'অর্ডার বুক',
+    manualOrder: 'পেপার ট্রেড অর্ডার (ভার্চুয়াল USDT)', amountLabel: 'পরিমাণ (vUSDT)', buyBtn: 'BUY / লং', sellBtn: 'SELL / শর্ট',
+    botTitle: 'অটো-ট্রেডিং সিমুলেশন বট', botSub: 'লাইভ মার্কেট অনুযায়ী অটোমেটিক ভার্চুয়াল ট্রেড করে',
+    strategyLabel: 'কৌশল', botSizeLabel: 'অর্ডার সাইজ', botLogsTitle: 'AI বটের কাজের লগ',
+    totalEquity: 'মোট ভার্চুয়াল ব্যালেন্স', realizedPnl: 'মোট লাভ / লস', unrealizedPnl: 'চলমান লাভ / লস', winRate: 'জয়ের হার',
+    openPositions: 'চলমান পজিশন (Open)', closedHistory: 'বন্ধ ট্রেড (লাভ / লস)',
+    availUsdt: 'ব্যবহারযোগ্য ভার্চুয়াল USDT', totalVDep: 'মোট ভার্চুয়াল ডিপোজিট', netProfit: 'নিট ট্রেডিং লাভ/লস',
+    vDepositTitle: 'ভার্চুয়াল USDT ডিপোজিট (প্র্যাকটিস)', addVUsdt: 'ভার্চুয়াল USDT যোগ করুন',
+    vWithdrawTitle: 'ভার্চুয়াল USDT উইথড্র (সিমুলেটেড)', wdVUsdt: 'সিমুলেট উইথড্র',
+    resetAcc: 'রিসেট করুন ($১,০০০ vUSDT)', custServiceTitle: 'কাস্টমার সার্ভিস',
+    custServiceSub: 'অ্যাপ ব্যবহারে সাহায্যের জন্য WhatsApp সাপোর্টে মেসেজ দিন।', walLedger: 'ভার্চুয়াল ওয়ালেট ইতিহাস'
+  },
+  hi: {
+    simBanner: 'केवल सिम्युलेटेड पेपर ट्रेडिंग · वर्चुअल USDT · कोई असली पैसा या TRC20 जमा नहीं',
+    navTerminal: 'टर्मिनल', navBot: 'AI बॉट', navPnl: 'लाभ/हानि', navWallet: 'वॉलेट',
+    loginBtn: 'लॉगिन', registerBtn: 'रजिस्टर', buyBtn: 'खरीदें / LONG', sellBtn: 'बेचें / SHORT',
+    vDepositTitle: 'वर्चुअल USDT जमा (अभ्यास)', vWithdrawTitle: 'वर्चुअल USDT निकासी (सिम्युलेटेड)',
+    custServiceTitle: 'ग्राहक सेवा', walLedger: 'वॉलेट इतिहास'
+  },
+  ar: {
+    simBanner: 'تداول ورقي محاكي فقط · USDT افتراضي · بدون أموال حقيقية أو إيداعات TRC20',
+    navTerminal: 'التداول', navBot: 'روبوت AI', navPnl: 'الأرباح', navWallet: 'المحفظة',
+    loginBtn: 'تسجيل الدخول', registerBtn: 'تسجيل', buyBtn: 'شراء / LONG', sellBtn: 'بيع / SHORT',
+    vDepositTitle: 'إيداع USDT افتراضي (للتدريب)', vWithdrawTitle: 'سحب USDT افتراضي',
+    custServiceTitle: 'خدمة العملاء', walLedger: 'سجل المحفظة'
+  },
+  ur: {
+    simBanner: 'صرف مصنوعی پیپر ٹریڈنگ · ورچوئل USDT · کوئی حقیقی رقم یا TRC20 ڈپازٹ نہیں',
+    navTerminal: 'ٹرمینل', navBot: 'AI بوٹ', navPnl: 'نفع/نقصان', navWallet: 'والٹ',
+    loginBtn: 'لاگ ان', registerBtn: 'رجسٹر', buyBtn: 'خریدیں / LONG', sellBtn: 'بیچیں / SHORT',
+    vDepositTitle: 'ورچوئل USDT ڈپازٹ', vWithdrawTitle: 'ورچوئل USDT نکلوائیں',
+    custServiceTitle: 'کسٹمر سروس', walLedger: 'والٹ کی تاریخ'
+  },
+  es: {
+    simBanner: 'Solo Paper Trading Simulado · USDT Virtual · Sin Dinero Real ni Depósitos TRC20',
+    navTerminal: 'Terminal', navBot: 'Bot IA', navPnl: 'PnL', navWallet: 'Billetera',
+    loginBtn: 'Iniciar Sesión', registerBtn: 'Registrarse', buyBtn: 'COMPRAR / LONG', sellBtn: 'VENDER / SHORT',
+    vDepositTitle: 'Depósito USDT Virtual (Práctica)', vWithdrawTitle: 'Retiro USDT Virtual',
+    custServiceTitle: 'Servicio al Cliente', walLedger: 'Historial de Billetera'
+  },
+  fr: {
+    simBanner: 'Paper Trading Simulé Uniquement · USDT Virtuel · Aucun Argent Réel ni Dépôt TRC20',
+    navTerminal: 'Terminal', navBot: 'Bot IA', navPnl: 'PnL', navWallet: 'Portefeuille',
+    loginBtn: 'Connexion', registerBtn: 'S’inscrire', buyBtn: 'ACHETER / LONG', sellBtn: 'VENDRE / SHORT',
+    vDepositTitle: 'Dépôt USDT Virtuel (Pratique)', vWithdrawTitle: 'Retrait USDT Virtuel',
+    custServiceTitle: 'Service Client', walLedger: 'Historique'
+  },
+  pt: {
+    simBanner: 'Apenas Paper Trading Simulado · USDT Virtual · Sem Dinheiro Real ou Depósitos TRC20',
+    navTerminal: 'Terminal', navBot: 'Bot IA', navPnl: 'PnL', navWallet: 'Carteira',
+    loginBtn: 'Entrar', registerBtn: 'Registrar', buyBtn: 'COMPRAR / LONG', sellBtn: 'VENDER / SHORT',
+    vDepositTitle: 'Depósito USDT Virtual', vWithdrawTitle: 'Saque USDT Virtual',
+    custServiceTitle: 'Atendimento ao Cliente', walLedger: 'Histórico'
+  },
+  id: {
+    simBanner: 'Hanya Simulasi Paper Trading · USDT Virtual · Tanpa Uang Asli atau Deposit TRC20',
+    navTerminal: 'Terminal', navBot: 'Bot AI', navPnl: 'PnL', navWallet: 'Dompet',
+    loginBtn: 'Masuk', registerBtn: 'Daftar', buyBtn: 'BELI / LONG', sellBtn: 'JUAL / SHORT',
+    vDepositTitle: 'Deposit USDT Virtual (Latihan)', vWithdrawTitle: 'Tarik USDT Virtual',
+    custServiceTitle: 'Layanan Pelanggan', walLedger: 'Riwayat Dompet'
+  },
+  tr: {
+    simBanner: 'Yalnızca Simüle Paper Trading · Sanal USDT · Gerçek Para veya TRC20 Yatırımı Yoktur',
+    navTerminal: 'Terminal', navBot: 'AI Bot', navPnl: 'Kâr/Zarar', navWallet: 'Cüzdan',
+    loginBtn: 'Giriş Yap', registerBtn: 'Kayıt Ol', buyBtn: 'AL / LONG', sellBtn: 'SAT / SHORT',
+    vDepositTitle: 'Sanal USDT Yatır (Deneme)', vWithdrawTitle: 'Sanal USDT Çek',
+    custServiceTitle: 'Müşteri Hizmetleri', walLedger: 'Cüzdan Geçmişi'
+  },
+  ru: {
+    simBanner: 'Только учебный Paper Trading · Виртуальный USDT · Без реальных денег и TRC20',
+    navTerminal: 'Терминал', navBot: 'AI Бот', navPnl: 'Прибыль', navWallet: 'Кошелёк',
+    loginBtn: 'Войти', registerBtn: 'Регистрация', buyBtn: 'КУПИТЬ / LONG', sellBtn: 'ПРОДАТЬ / SHORT',
+    vDepositTitle: 'Виртуальный депозит USDT', vWithdrawTitle: 'Виртуальный вывод USDT',
+    custServiceTitle: 'Поддержка', walLedger: 'История кошелька'
+  },
+  zh: {
+    simBanner: '仅限模拟交易 · 虚拟 USDT · 无真实资金或 TRC20 充值',
+    navTerminal: '交易终端', navBot: 'AI 机器人', navPnl: '盈亏面板', navWallet: '虚拟钱包',
+    loginBtn: '登录', registerBtn: '注册', buyBtn: '买入 / 做多', sellBtn: '卖出 / 做空',
+    vDepositTitle: '虚拟 USDT 充值（仅练习）', vWithdrawTitle: '虚拟 USDT 提现（模拟）',
+    custServiceTitle: '客服支持', walLedger: '钱包记录'
+  },
+  ja: {
+    simBanner: 'シミュレーション専用 · 仮想USDT · 実際のお金やTRC20入金はありません',
+    navTerminal: 'ターミナル', navBot: 'AIボット', navPnl: '損益', navWallet: 'ウォレット',
+    loginBtn: 'ログイン', registerBtn: '登録', buyBtn: '買い / LONG', sellBtn: '売り / SHORT',
+    vDepositTitle: '仮想USDT入金（練習用）', vWithdrawTitle: '仮想USDT出金（模擬）',
+    custServiceTitle: 'カスタマーサポート', walLedger: '履歴'
+  },
+  de: {
+    simBanner: 'Nur Simuliertes Paper Trading · Virtuelles USDT · Kein Echtgeld oder TRC20',
+    navTerminal: 'Terminal', navBot: 'KI-Bot', navPnl: 'GuV', navWallet: 'Wallet',
+    loginBtn: 'Anmelden', registerBtn: 'Registrieren', buyBtn: 'KAUFEN / LONG', sellBtn: 'VERKAUFEN / SHORT',
+    vDepositTitle: 'Virtuelles USDT einzahlen', vWithdrawTitle: 'Virtuelles USDT abheben',
+    custServiceTitle: 'Kundensupport', walLedger: 'Wallet-Verlauf'
   }
 };
 
-function defaultState() {
-  return {
-    usdt: 1000,
-    totalDeposited: 1000,
-    realizedPnl: 0,
-    openPositions: [],
-    closedTrades: [],
-    walletHistory: [
-      { id: 'w1', type: 'VIRTUAL_INIT', amount: 1000, note: 'Initial Virtual USDT credit', time: new Date().toLocaleTimeString() }
-    ],
-    botRunning: false,
-    botConfig: { strategy: 'rsi', amount: 250, tp: 0.8, sl: 0.6 },
-    botLogs: ['[System] AI Paper Trading Bot ready. Toggle START BOT to test auto-trading.'],
-    lang: 'en'
-  };
-}
-
-let state = loadState();
-let activeView = 'terminal';
+let currentUser = null;
+let openTrades = [];
+let closedTrades = [];
+let walletLogs = [];
+let markets = {};
 let activeCoin = 'BTC';
-let tickCounter = 0;
+let activeView = 'terminal';
+let supportWhatsappDigits = '';
+let botRunning = false;
+let botLogs = ['[System] AI Paper Bot ready. Click START BOT to run automated virtual trades.'];
+let botTimer = null;
 
-const markets = {
-  BTC: { price: 95681.99, open: 95400, high: 97668.58, low: 94466.83, vol: 69537, history: [] },
-  ETH: { price: 3375.40, open: 3340, high: 3425.10, low: 3295.00, vol: 41280, history: [] },
-  SOL: { price: 214.80, open: 211.50, high: 221.40, low: 207.20, vol: 93110, history: [] }
-};
-
-function initMarketHistory() {
-  Object.keys(markets).forEach((sym) => {
-    const m = markets[sym];
-    let p = m.price * 0.996;
-    m.history = [];
-    for (let i = 0; i < 40; i++) {
-      p = p * (1 + (Math.random() - 0.49) * 0.003);
-      m.history.push(Number(p.toFixed(2)));
-    }
-    m.price = m.history[m.history.length - 1];
-  });
-}
-initMarketHistory();
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
-  } catch {
-    return defaultState();
-  }
-}
-
-function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {}
+function escapeHtml(str) {
+  return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function fmtUsd(v) {
@@ -134,8 +143,7 @@ function fmtUsd(v) {
 
 function fmtPnl(v) {
   const n = Number(v || 0);
-  const sign = n > 0 ? '+' : '';
-  return `${sign}$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `${n > 0 ? '+' : ''}$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function showToast(msg, type = 'success') {
@@ -147,17 +155,48 @@ function showToast(msg, type = 'success') {
   setTimeout(() => el.remove(), 3000);
 }
 
+async function api(url, options = {}) {
+  const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...options });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
 function setLang(lang) {
-  state.lang = lang;
-  saveState();
-  const dict = I18N[lang] || I18N.en;
-  document.getElementById('sim-banner').textContent = dict.simBanner;
+  localStorage.setItem('paper_trader_lang', lang);
+  document.getElementById('lang-select').value = lang;
+  document.documentElement.dir = lang === 'ar' || lang === 'ur' ? 'rtl' : 'ltr';
+  const dict = { ...I18N.en, ...(I18N[lang] || {}) };
   document.querySelectorAll('[data-i18n]').forEach((el) => {
-    const key = el.getAttribute('data-i18n');
-    if (dict[key]) el.textContent = dict[key];
+    const k = el.getAttribute('data-i18n');
+    if (dict[k]) el.textContent = dict[k];
   });
-  document.getElementById('lang-en').className = `px-2 py-1 rounded-md ${lang === 'en' ? 'bg-emerald-600 text-white' : 'text-slate-400'}`;
-  document.getElementById('lang-bn').className = `px-2 py-1 rounded-md ${lang === 'bn' ? 'bg-emerald-600 text-white' : 'text-slate-400'}`;
+}
+
+function openSupport() {
+  if (!supportWhatsappDigits) {
+    return showToast('Customer Service WhatsApp is not configured yet (Set SUPPORT_WHATSAPP in Render).', 'error');
+  }
+  const msg = encodeURIComponent(`Hello Support, I need help with AI Paper Trader.${currentUser ? ` (${currentUser.email})` : ''}`);
+  window.open(`https://wa.me/${supportWhatsappDigits}?text=${msg}`, '_blank', 'noopener,noreferrer');
+}
+
+function switchAuthTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+  document.getElementById('register-form').classList.toggle('hidden', isLogin);
+  document.getElementById('tab-login').className = `flex-1 py-3 text-xs font-bold border-b-2 ${isLogin ? 'border-emerald-500 text-emerald-400' : 'border-transparent text-slate-400'}`;
+  document.getElementById('tab-register').className = `flex-1 py-3 text-xs font-bold border-b-2 ${!isLogin ? 'border-emerald-500 text-emerald-400' : 'border-transparent text-slate-400'}`;
+}
+
+function setAuthenticatedUI(loggedIn) {
+  document.getElementById('view-auth').classList.toggle('hidden', loggedIn);
+  document.getElementById('app-shell').classList.toggle('hidden', !loggedIn);
+  document.getElementById('desktop-nav').classList.toggle('md:flex', loggedIn);
+  document.getElementById('mobile-nav').classList.toggle('hidden', !loggedIn);
+  document.getElementById('header-usdt-pill').classList.toggle('hidden', !loggedIn);
+  document.getElementById('bot-status-pill').classList.toggle('hidden', !loggedIn);
+  document.getElementById('header-logout-btn').classList.toggle('hidden', !loggedIn);
 }
 
 function switchView(view) {
@@ -166,14 +205,56 @@ function switchView(view) {
     document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
   });
   document.querySelectorAll('.v-tab').forEach((btn) => {
-    const isAct = btn.dataset.view === view;
+    const act = btn.dataset.view === view;
     if (btn.closest('header')) {
-      btn.className = `v-tab px-4 py-1.5 rounded-lg text-xs font-semibold ${isAct ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:bg-slate-800'}`;
+      btn.className = `v-tab px-4 py-1.5 rounded-lg text-xs font-semibold ${act ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:bg-slate-800'}`;
     } else {
-      btn.className = `v-tab flex flex-col items-center justify-center text-[11px] font-semibold ${isAct ? 'text-emerald-400' : 'text-slate-400'}`;
+      btn.className = `v-tab flex flex-col items-center justify-center text-[11px] font-semibold ${act ? 'text-emerald-400' : 'text-slate-400'}`;
     }
   });
-  renderAll();
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  try {
+    await api('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: document.getElementById('login-email').value,
+        password: document.getElementById('login-password').value
+      })
+    });
+    showToast('Signed in!');
+    await syncAll();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  try {
+    await api('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: document.getElementById('reg-name').value,
+        email: document.getElementById('reg-email').value,
+        password: document.getElementById('reg-password').value
+      })
+    });
+    showToast('Account created with $1,000 Virtual USDT!');
+    await syncAll();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function logoutUser() {
+  if (botRunning) toggleBot();
+  await api('/api/auth/logout', { method: 'POST' });
+  currentUser = null;
+  setAuthenticatedUI(false);
+  showToast('Logged out.');
 }
 
 function changeCoin() {
@@ -181,379 +262,348 @@ function changeCoin() {
   renderTerminal();
 }
 
-function calcRSI(prices) {
-  if (prices.length < 15) return 50;
+function calcRSI(candles) {
+  if (!candles || candles.length < 15) return 50;
   let gains = 0, losses = 0;
-  for (let i = prices.length - 14; i < prices.length; i++) {
-    const diff = prices[i] - prices[i - 1];
+  for (let i = candles.length - 14; i < candles.length; i++) {
+    const diff = candles[i].close - candles[i - 1].close;
     if (diff >= 0) gains += diff;
     else losses += Math.abs(diff);
   }
   if (losses === 0) return 99;
-  const rs = gains / losses;
-  return Number((100 - 100 / (1 + rs)).toFixed(1));
+  return Number((100 - 100 / (1 + gains / losses)).toFixed(1));
 }
 
-function stepMarket() {
-  Object.keys(markets).forEach((sym) => {
-    const m = markets[sym];
-    const pct = (Math.random() - 0.495) * 0.0045;
-    m.price = Number((m.price * (1 + pct)).toFixed(2));
-    if (m.price > m.high) m.high = m.price;
-    if (m.price < m.low) m.low = m.price;
-    m.vol += Math.floor(Math.random() * 25);
-    m.history.push(m.price);
-    if (m.history.length > 45) m.history.shift();
-  });
+function getTradePnl(t) {
+  const cur = markets[t.coin]?.price || t.entry_price;
+  const rawPct = ((cur - t.entry_price) / t.entry_price) * 100;
+  const dirPct = t.side === 'BUY' ? rawPct : -rawPct;
+  const levPct = dirPct * Number(t.leverage || 1);
+  return { cur, pnl: Number((t.amount * (levPct / 100)).toFixed(2)) };
 }
 
-function getPosPnl(pos) {
-  const cur = markets[pos.coin]?.price || pos.entryPrice;
-  const rawPct = ((cur - pos.entryPrice) / pos.entryPrice) * 100;
-  const dirPct = pos.side === 'BUY' ? rawPct : -rawPct;
-  const pnl = Number((pos.amount * (dirPct / 100)).toFixed(2));
-  return { cur, dirPct, pnl };
-}
-
-function openPaperTrade(side, customAmt, customTp, customSl, isBot = false) {
-  const amt = Number(customAmt ?? document.getElementById('trade-amount').value);
-  const tp = Number(customTp ?? document.getElementById('trade-tp').value);
-  const sl = Number(customSl ?? document.getElementById('trade-sl').value);
-
-  if (!Number.isFinite(amt) || amt < 10) return showToast('Minimum trade is $10 vUSDT.', 'error');
-  if (state.usdt < amt) {
-    if (!isBot) showToast('Insufficient Virtual USDT! Add more in Virtual Wallet.', 'error');
-    return false;
-  }
-
-  const entryPrice = markets[activeCoin].price;
-  state.usdt = Number((state.usdt - amt).toFixed(2));
-  state.openPositions.unshift({
-    id: 'P' + Date.now() + Math.floor(Math.random() * 999),
-    coin: activeCoin,
-    side,
-    amount: amt,
-    entryPrice,
-    tpPct: tp,
-    slPct: sl,
-    isBot,
-    openedAt: new Date().toLocaleTimeString()
-  });
-
-  if (isBot) {
-    addBotLog(`[BOT] Opened ${side} ${activeCoin} ($${amt}) @ ${fmtUsd(entryPrice)} | TP:${tp}% SL:${sl}%`);
-  } else {
-    showToast(`${side} ${activeCoin} opened @ ${fmtUsd(entryPrice)}`);
-  }
-  saveState();
-  renderAll();
-  return true;
-}
-
-function closePosition(id, reason = 'Manual Close') {
-  const idx = state.openPositions.findIndex((p) => p.id === id);
-  if (idx === -1) return;
-  const pos = state.openPositions[idx];
-  const { cur, pnl } = getPosPnl(pos);
-
-  state.openPositions.splice(idx, 1);
-  const returned = Math.max(0, Number((pos.amount + pnl).toFixed(2)));
-  state.usdt = Number((state.usdt + returned).toFixed(2));
-  state.realizedPnl = Number((state.realizedPnl + pnl).toFixed(2));
-
-  state.closedTrades.unshift({
-    id: pos.id,
-    coin: pos.coin,
-    side: pos.side,
-    amount: pos.amount,
-    entryPrice: pos.entryPrice,
-    exitPrice: cur,
-    pnl,
-    reason,
-    isBot: pos.isBot,
-    closedAt: new Date().toLocaleTimeString()
-  });
-  if (state.closedTrades.length > 60) state.closedTrades.pop();
-
-  if (pos.isBot) {
-    addBotLog(`[BOT] Closed ${pos.side} ${pos.coin} (${reason}) | PnL: ${fmtPnl(pnl)}`);
-  } else {
-    showToast(`Closed ${pos.coin}: ${fmtPnl(pnl)}`, pnl >= 0 ? 'success' : 'error');
-  }
-  saveState();
-}
-
-function checkAutoTpSl() {
-  const toClose = [];
-  for (const pos of state.openPositions) {
-    const { dirPct } = getPosPnl(pos);
-    if (dirPct >= pos.tpPct) toClose.push({ id: pos.id, reason: 'Take Profit' });
-    else if (dirPct <= -pos.slPct) toClose.push({ id: pos.id, reason: 'Stop Loss' });
-  }
-  toClose.forEach((item) => closePosition(item.id, item.reason));
-}
-
-function runBotTick() {
-  if (!state.botRunning) return;
-  const botOpenCount = state.openPositions.filter((p) => p.isBot).length;
-  if (botOpenCount >= 2) return;
-
-  const m = markets[activeCoin];
-  const rsi = calcRSI(m.history);
-  const cfg = state.botConfig;
-
-  let signal = null;
-  if (cfg.strategy === 'rsi') {
-    if (rsi < 42) signal = 'BUY';
-    else if (rsi > 58) signal = 'SELL';
-  } else {
-    const len = m.history.length;
-    if (len >= 3) {
-      if (m.history[len - 1] > m.history[len - 3]) signal = 'BUY';
-      else if (m.history[len - 1] < m.history[len - 3]) signal = 'SELL';
-    }
-  }
-
-  if (signal) {
-    openPaperTrade(signal, cfg.amount, cfg.tp, cfg.sl, true);
+async function openPaperTrade(side) {
+  try {
+    const res = await api('/api/trades/open', {
+      method: 'POST',
+      body: JSON.stringify({
+        coin: activeCoin,
+        side,
+        amount: document.getElementById('trade-amount').value,
+        leverage: document.getElementById('trade-leverage').value,
+        tpPct: document.getElementById('trade-tp').value,
+        slPct: document.getElementById('trade-sl').value
+      })
+    });
+    showToast(res.message);
+    await syncMe();
+  } catch (err) {
+    showToast(err.message, 'error');
   }
 }
 
-function addBotLog(line) {
-  state.botLogs.unshift(`${new Date().toLocaleTimeString()} ${line}`);
-  if (state.botLogs.length > 40) state.botLogs.pop();
-  saveState();
+async function closePosition(id) {
+  try {
+    const res = await api(`/api/trades/${id}/close`, { method: 'POST' });
+    showToast(res.message, res.pnl >= 0 ? 'success' : 'error');
+    await syncMe();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
 }
 
 function toggleBot() {
-  state.botRunning = !state.botRunning;
-  addBotLog(state.botRunning ? '[System] Auto-Trading Bot STARTED.' : '[System] Auto-Trading Bot STOPPED.');
-  saveState();
-  renderBot();
-  showToast(state.botRunning ? 'AI Bot Started!' : 'AI Bot Stopped.');
+  botRunning = !botRunning;
+  const pill = document.getElementById('bot-status-pill');
+  const btn = document.getElementById('bot-toggle-btn');
+
+  if (botRunning) {
+    pill.textContent = 'Bot: RUNNING';
+    pill.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400';
+    btn.textContent = 'STOP BOT';
+    btn.className = 'px-5 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs shrink-0';
+    botLogs.unshift(`${new Date().toLocaleTimeString()} [BOT] Auto-Trading Started on ${activeCoin}`);
+    botTimer = setInterval(runBotStep, 8000);
+  } else {
+    pill.textContent = 'Bot: OFF';
+    pill.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400';
+    btn.textContent = 'START BOT';
+    btn.className = 'px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs shrink-0';
+    botLogs.unshift(`${new Date().toLocaleTimeString()} [BOT] Auto-Trading Stopped.`);
+    clearInterval(botTimer);
+  }
+  renderBotLogs();
 }
 
-function saveBotSettings() {
-  state.botConfig = {
-    strategy: document.getElementById('bot-strategy').value,
-    amount: Math.max(10, Number(document.getElementById('bot-amount').value || 250)),
-    tp: Math.max(0.2, Number(document.getElementById('bot-tp').value || 0.8)),
-    sl: Math.max(0.2, Number(document.getElementById('bot-sl').value || 0.6))
-  };
-  saveState();
+async function runBotStep() {
+  if (!botRunning || !currentUser) return;
+  const botOpen = openTrades.filter((t) => t.is_bot).length;
+  if (botOpen >= 2) return;
+
+  const m = markets[activeCoin];
+  if (!m || !m.candles?.length) return;
+  const rsi = calcRSI(m.candles);
+  const strat = document.getElementById('bot-strategy').value;
+
+  let side = null;
+  if (strat === 'rsi') {
+    if (rsi < 45) side = 'BUY';
+    else if (rsi > 55) side = 'SELL';
+  } else {
+    const c = m.candles;
+    if (c.length >= 3) {
+      side = c[c.length - 1].close >= c[c.length - 3].close ? 'BUY' : 'SELL';
+    }
+  }
+  if (!side) return;
+
+  try {
+    const res = await api('/api/trades/open', {
+      method: 'POST',
+      body: JSON.stringify({
+        coin: activeCoin,
+        side,
+        amount: document.getElementById('bot-amount').value,
+        leverage: document.getElementById('bot-leverage').value,
+        tpPct: document.getElementById('bot-tp').value,
+        slPct: document.getElementById('bot-sl').value,
+        isBot: true
+      })
+    });
+    botLogs.unshift(`${new Date().toLocaleTimeString()} [BOT] ${res.message}`);
+    if (botLogs.length > 35) botLogs.pop();
+    renderBotLogs();
+    await syncMe();
+  } catch (err) {
+    botLogs.unshift(`${new Date().toLocaleTimeString()} [BOT] Skipped: ${err.message}`);
+    renderBotLogs();
+  }
 }
 
 function quickDeposit(amt) {
   document.getElementById('vdep-amount').value = amt;
 }
 
-function handleVirtualDeposit(e) {
+async function handleVirtualDeposit(e) {
   e.preventDefault();
-  const amt = Number(document.getElementById('vdep-amount').value);
-  if (!Number.isFinite(amt) || amt < 10) return;
-  state.usdt = Number((state.usdt + amt).toFixed(2));
-  state.totalDeposited = Number((state.totalDeposited + amt).toFixed(2));
-  state.walletHistory.unshift({
-    id: 'd' + Date.now(),
-    type: 'VIRTUAL_DEPOSIT',
-    amount: amt,
-    note: 'Simulated Virtual USDT top-up',
-    time: new Date().toLocaleTimeString()
-  });
-  e.target.reset();
-  saveState();
-  renderAll();
-  showToast(`+${fmtUsd(amt)} Virtual USDT added!`);
+  try {
+    const res = await api('/api/wallet/deposit', {
+      method: 'POST',
+      body: JSON.stringify({ amount: document.getElementById('vdep-amount').value })
+    });
+    showToast(res.message);
+    e.target.reset();
+    await syncMe();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
 }
 
-function handleVirtualWithdraw(e) {
+async function handleVirtualWithdraw(e) {
   e.preventDefault();
-  const amt = Number(document.getElementById('vwd-amount').value);
-  if (!Number.isFinite(amt) || amt < 10) return;
-  if (state.usdt < amt) return showToast('Insufficient Virtual USDT balance.', 'error');
-  state.usdt = Number((state.usdt - amt).toFixed(2));
-  state.walletHistory.unshift({
-    id: 'w' + Date.now(),
-    type: 'VIRTUAL_WITHDRAW',
-    amount: amt,
-    note: 'Simulated Virtual USDT withdrawal',
-    time: new Date().toLocaleTimeString()
-  });
-  e.target.reset();
-  saveState();
-  renderAll();
-  showToast(`Simulated withdrawal of ${fmtUsd(amt)} completed.`);
+  try {
+    const res = await api('/api/wallet/withdraw', {
+      method: 'POST',
+      body: JSON.stringify({ amount: document.getElementById('vwd-amount').value })
+    });
+    showToast(res.message);
+    e.target.reset();
+    await syncMe();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
 }
 
-function resetDemoAccount() {
-  const keepLang = state.lang;
-  state = defaultState();
-  state.lang = keepLang;
-  saveState();
-  renderAll();
-  showToast('Virtual account reset to $1,000.00 vUSDT.');
+async function resetDemoAccount() {
+  try {
+    const res = await api('/api/wallet/reset', { method: 'POST' });
+    showToast(res.message);
+    await syncMe();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
 }
-
-// ==================== RENDERERS ====================
 
 function renderTerminal() {
   const m = markets[activeCoin];
-  const chg = ((m.price - m.open) / m.open) * 100;
-  const rsi = calcRSI(m.history);
+  if (!m) return;
+  const rsi = calcRSI(m.candles);
 
-  document.getElementById('term-ohlc').textContent = `${activeCoin}/vUSDT · SIMULATED`;
+  document.getElementById('market-live-badge').textContent = m.live ? '● LIVE MARKET' : '● SIMULATED';
   document.getElementById('term-price').textContent = fmtUsd(m.price);
 
   const chgEl = document.getElementById('term-change');
-  chgEl.textContent = `${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`;
-  chgEl.className = `text-xl sm:text-2xl font-extrabold mt-1 ${chg >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+  chgEl.textContent = `${m.changePct >= 0 ? '+' : ''}${Number(m.changePct).toFixed(2)}%`;
+  chgEl.className = `text-xl font-extrabold mt-1 ${m.changePct >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
   document.getElementById('term-high').textContent = fmtUsd(m.high);
   document.getElementById('term-low').textContent = fmtUsd(m.low);
-  document.getElementById('term-vol').textContent = m.vol.toLocaleString();
+  document.getElementById('term-vol').textContent = Number(m.vol).toLocaleString();
   document.getElementById('term-rsi').textContent = `RSI ${rsi}`;
 
-  // Draw clean SVG line chart
+  // Candlestick SVG Renderer
   const svg = document.getElementById('price-chart-svg');
-  const pts = m.history;
-  const min = Math.min(...pts) * 0.9995;
-  const max = Math.max(...pts) * 1.0005;
-  const span = max - min || 1;
-  const coords = pts.map((p, i) => {
-    const x = (i / (pts.length - 1)) * 580 + 10;
-    const y = 165 - ((p - min) / span) * 145;
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  });
-  const stroke = chg >= 0 ? '#10b981' : '#f43f5e';
-  const last = coords[coords.length - 1].split(',');
-  svg.innerHTML = `
-    <polyline fill="none" stroke="${stroke}" stroke-width="2.5" points="${coords.join(' ')}" />
-    <circle cx="${last[0]}" cy="${last[1]}" r="4.5" fill="${stroke}" />
-  `;
-}
+  const candles = m.candles || [];
+  if (candles.length) {
+    const highs = candles.map((c) => c.high);
+    const lows = candles.map((c) => c.low);
+    const min = Math.min(...lows) * 0.9995;
+    const max = Math.max(...highs) * 1.0005;
+    const span = max - min || 1;
+    const yOf = (val) => 185 - ((val - min) / span) * 170;
+    const step = 580 / candles.length;
+    const bw = Math.max(4, step * 0.6);
 
-function renderBot() {
-  const pill = document.getElementById('bot-status-pill');
-  const btn = document.getElementById('bot-toggle-btn');
-  if (state.botRunning) {
-    pill.textContent = 'Bot: RUNNING';
-    pill.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400';
-    btn.textContent = 'STOP BOT';
-    btn.className = 'px-5 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs shrink-0';
-  } else {
-    pill.textContent = 'Bot: OFF';
-    pill.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400';
-    btn.textContent = 'START BOT';
-    btn.className = 'px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs shrink-0';
+    svg.innerHTML = candles
+      .map((c, i) => {
+        const x = 10 + i * step + step / 2;
+        const up = c.close >= c.open;
+        const col = up ? '#10b981' : '#f43f5e';
+        const yTop = yOf(Math.max(c.open, c.close));
+        const yBot = yOf(Math.min(c.open, c.close));
+        const h = Math.max(2, yBot - yTop);
+        return `
+          <line x1="${x.toFixed(1)}" y1="${yOf(c.high).toFixed(1)}" x2="${x.toFixed(1)}" y2="${yOf(c.low).toFixed(1)}" stroke="${col}" stroke-width="1.5" />
+          <rect x="${(x - bw / 2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${col}" rx="1" />
+        `;
+      })
+      .join('');
   }
 
-  document.getElementById('bot-strategy').value = state.botConfig.strategy;
-  document.getElementById('bot-amount').value = state.botConfig.amount;
-  document.getElementById('bot-tp').value = state.botConfig.tp;
-  document.getElementById('bot-sl').value = state.botConfig.sl;
-
-  document.getElementById('bot-logs').innerHTML = state.botLogs
-    .map((l) => `<p class="py-1 border-b border-slate-800/70">${l}</p>`)
-    .join('');
+  // Simulated Order Book around live price
+  const asks = [];
+  const bids = [];
+  for (let i = 4; i >= 1; i--) {
+    const ap = m.price * (1 + i * 0.0004);
+    asks.push(`<div class="flex justify-between"><span>${fmtUsd(ap)}</span><span>${(Math.random() * 1.8 + 0.1).toFixed(3)}</span></div>`);
+  }
+  for (let i = 1; i <= 4; i++) {
+    const bp = m.price * (1 - i * 0.0004);
+    bids.push(`<div class="flex justify-between"><span>${fmtUsd(bp)}</span><span>${(Math.random() * 1.8 + 0.1).toFixed(3)}</span></div>`);
+  }
+  document.getElementById('orderbook-asks').innerHTML = asks.join('');
+  document.getElementById('orderbook-mid').textContent = fmtUsd(m.price);
+  document.getElementById('orderbook-bids').innerHTML = bids.join('');
 }
 
-function renderPnl() {
-  let lockedMargin = 0;
-  let floatingPnl = 0;
-  state.openPositions.forEach((p) => {
-    lockedMargin += p.amount;
-    floatingPnl += getPosPnl(p).pnl;
-  });
+function renderBotLogs() {
+  document.getElementById('bot-logs').innerHTML = botLogs.map((l) => `<p class="py-1 border-b border-slate-800/70">${escapeHtml(l)}</p>`).join('');
+}
 
-  const equity = state.usdt + lockedMargin + floatingPnl;
-  const wins = state.closedTrades.filter((t) => t.pnl > 0).length;
-  const winRate = state.closedTrades.length ? Math.round((wins / state.closedTrades.length) * 100) : 0;
+function renderAccountViews() {
+  if (!currentUser) return;
+  document.getElementById('header-usdt-text').textContent = fmtUsd(currentUser.usdt_balance);
+
+  let locked = 0, floating = 0;
+  openTrades.forEach((t) => {
+    locked += Number(t.amount);
+    floating += getTradePnl(t).pnl;
+  });
+  const equity = currentUser.usdt_balance + locked + floating;
+  const wins = closedTrades.filter((t) => t.pnl > 0).length;
+  const winRate = closedTrades.length ? Math.round((wins / closedTrades.length) * 100) : 0;
 
   document.getElementById('pnl-equity').textContent = fmtUsd(equity);
   const rEl = document.getElementById('pnl-realized');
-  rEl.textContent = fmtPnl(state.realizedPnl);
-  rEl.className = `text-lg font-extrabold mt-1 ${state.realizedPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+  rEl.textContent = fmtPnl(currentUser.realized_pnl);
+  rEl.className = `text-lg font-extrabold mt-1 ${currentUser.realized_pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
   const uEl = document.getElementById('pnl-unrealized');
-  uEl.textContent = fmtPnl(floatingPnl);
-  uEl.className = `text-lg font-extrabold mt-1 ${floatingPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+  uEl.textContent = fmtPnl(floating);
+  uEl.className = `text-lg font-extrabold mt-1 ${floating >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
   document.getElementById('pnl-winrate').textContent = `${winRate}%`;
 
-  const openEl = document.getElementById('open-positions-list');
-  openEl.innerHTML = state.openPositions.length
-    ? state.openPositions
-        .map((p) => {
-          const { cur, pnl } = getPosPnl(p);
+  document.getElementById('open-positions-list').innerHTML = openTrades.length
+    ? openTrades
+        .map((t) => {
+          const { cur, pnl } = getTradePnl(t);
           return `
           <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 text-xs">
             <div>
-              <p class="font-bold text-white">${p.side} ${p.coin} ($${p.amount}) ${p.isBot ? '<span class="text-cyan-400">[BOT]</span>' : ''}</p>
-              <p class="text-slate-400">Entry: ${fmtUsd(p.entryPrice)} → Now: ${fmtUsd(cur)}</p>
+              <p class="font-bold text-white">${t.side} ${t.coin} (${t.leverage}x · $${t.amount}) ${t.is_bot ? '<span class="text-cyan-400">[BOT]</span>' : ''}</p>
+              <p class="text-slate-400">Entry: ${fmtUsd(t.entry_price)} → Now: ${fmtUsd(cur)}</p>
             </div>
             <div class="flex items-center gap-2">
               <span class="font-bold ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtPnl(pnl)}</span>
-              <button onclick="closePosition('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold">Close</button>
+              <button onclick="closePosition(${t.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold">Close</button>
             </div>
           </div>`;
         })
         .join('')
     : '<p class="text-xs text-slate-400">No open positions.</p>';
 
-  const closedEl = document.getElementById('closed-trades-list');
-  closedEl.innerHTML = state.closedTrades.length
-    ? state.closedTrades
+  document.getElementById('closed-trades-list').innerHTML = closedTrades.length
+    ? closedTrades
         .map(
           (t) => `
           <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 text-xs">
             <div>
-              <p class="font-bold text-white">${t.side} ${t.coin} ($${t.amount}) · <span class="text-slate-400">${t.reason}</span></p>
-              <p class="text-slate-400">${fmtUsd(t.entryPrice)} → ${fmtUsd(t.exitPrice)} · ${t.closedAt}</p>
+              <p class="font-bold text-white">${t.side} ${t.coin} (${t.leverage}x · $${t.amount}) · <span class="text-slate-400">${escapeHtml(t.reason)}</span></p>
+              <p class="text-slate-400">${fmtUsd(t.entry_price)} → ${fmtUsd(t.exit_price)}</p>
             </div>
             <span class="font-bold ${t.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtPnl(t.pnl)}</span>
           </div>`
         )
         .join('')
     : '<p class="text-xs text-slate-400">No closed trades yet.</p>';
-}
 
-function renderWallet() {
-  document.getElementById('wal-usdt').textContent = fmtUsd(state.usdt);
-  document.getElementById('wal-deposited').textContent = fmtUsd(state.totalDeposited);
-  const pEl = document.getElementById('wal-pnl');
-  pEl.textContent = fmtPnl(state.realizedPnl);
-  pEl.className = `text-2xl font-extrabold mt-1 ${state.realizedPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+  document.getElementById('wal-usdt').textContent = fmtUsd(currentUser.usdt_balance);
+  document.getElementById('wal-deposited').textContent = fmtUsd(currentUser.total_deposited);
+  const wPnl = document.getElementById('wal-pnl');
+  wPnl.textContent = fmtPnl(currentUser.realized_pnl);
+  wPnl.className = `text-2xl font-extrabold mt-1 ${currentUser.realized_pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
-  document.getElementById('wallet-history-list').innerHTML = state.walletHistory
+  document.getElementById('wallet-history-list').innerHTML = walletLogs
     .map(
       (h) => `
       <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
-        <div>
-          <p class="font-semibold text-white">${h.note}</p>
-          <p class="text-slate-500">${h.type} · ${h.time}</p>
-        </div>
-        <span class="font-bold ${h.type === 'VIRTUAL_WITHDRAW' ? 'text-rose-400' : 'text-emerald-400'}">
-          ${h.type === 'VIRTUAL_WITHDRAW' ? '-' : '+'}${fmtUsd(h.amount)}
-        </span>
+        <div><p class="font-semibold text-white">${escapeHtml(h.note)}</p><p class="text-slate-500">${escapeHtml(h.type)} · ${escapeHtml(h.created_at)}</p></div>
+        <span class="font-bold ${h.type === 'VIRTUAL_WITHDRAW' ? 'text-rose-400' : 'text-emerald-400'}">${h.type === 'VIRTUAL_WITHDRAW' ? '-' : '+'}${fmtUsd(h.amount)}</span>
       </div>`
     )
     .join('');
 }
 
-function renderAll() {
-  document.getElementById('header-usdt-text').textContent = fmtUsd(state.usdt);
-  renderTerminal();
-  renderBot();
-  renderPnl();
-  renderWallet();
+async function syncMarket() {
+  try {
+    const res = await fetch('/api/market');
+    const data = await res.json();
+    if (data.markets) {
+      markets = data.markets;
+      renderTerminal();
+      renderAccountViews();
+    }
+  } catch {}
 }
 
-setLang(state.lang || 'en');
-renderAll();
+async function syncMe() {
+  try {
+    const data = await api('/api/me');
+    currentUser = data.user;
+    openTrades = data.openTrades || [];
+    closedTrades = data.closedTrades || [];
+    walletLogs = data.walletLogs || [];
+    setAuthenticatedUI(true);
+    renderAccountViews();
+  } catch {
+    currentUser = null;
+    setAuthenticatedUI(false);
+  }
+}
 
-setInterval(() => {
-  tickCounter++;
-  stepMarket();
-  checkAutoTpSl();
-  if (tickCounter % 2 === 0) runBotTick();
-  renderAll();
-}, 2000);
+async function syncAll() {
+  await Promise.all([syncMarket(), syncMe()]);
+}
+
+async function initApp() {
+  setLang(localStorage.getItem('paper_trader_lang') || 'en');
+  try {
+    const cfg = await fetch('/api/config').then((r) => r.json());
+    supportWhatsappDigits = cfg.supportWhatsappDigits || '';
+  } catch {}
+  renderBotLogs();
+  await syncAll();
+  setInterval(syncAll, 4500);
+}
+
+initApp();
